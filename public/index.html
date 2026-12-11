@@ -85,6 +85,22 @@ a{color:var(--link); text-underline-offset:3px}
 .empty{color:var(--mute); text-align:center; padding:40px 10px; border:1px dashed var(--line); border-radius:22px}
 .err{color:var(--ink); background:var(--live); color:var(--live-ink); padding:14px 18px; border-radius:14px; font-weight:500}
 
+
+/* ===== Подписки (вход через Twitch) ===== */
+.me{margin-bottom:28px}
+.me-bar{display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+.btn-link{display:inline-flex; align-items:center; min-height:52px; padding:0 26px; font:700 1rem var(--body);
+  color:var(--btn-ink); background:var(--btn); border-radius:14px; text-decoration:none}
+.btn-link.ghost{background:transparent; color:var(--link); border:1px solid var(--line); min-height:44px; padding:0 18px}
+.follow-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; margin-top:16px}
+.fch{display:flex; gap:12px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:16px; background:var(--panel); text-decoration:none; color:var(--ink)}
+.fch:hover{border-color:var(--link)}
+.fch img{width:48px; height:48px; border-radius:50%; object-fit:cover; flex:none}
+.fch b{display:block; overflow-wrap:anywhere}
+.fch small{color:var(--mute); display:block}
+.fch.on{border-color:var(--live)}
+.tag-live{display:inline-flex; align-items:center; gap:6px; font:700 .78rem var(--body); background:var(--live); color:var(--live-ink); border-radius:99px; padding:1px 9px; margin-top:2px}
+
 @media (prefers-reduced-motion:reduce){.badge.live .dot{animation:none}}
 @media (max-width:520px){main{padding-top:32px} button{flex:1 1 100%}}
 </style>
@@ -99,6 +115,8 @@ a{color:var(--link); text-underline-offset:3px}
     <input id="login" placeholder="Ник на Twitch, например shroud" autocomplete="off" required>
     <button type="submit">Показать</button>
   </form>
+
+  <section id="me" class="me" aria-live="polite"></section>
 
   <div id="out" aria-live="polite">
     <div class="empty">Здесь появится информация о канале.</div>
@@ -165,6 +183,49 @@ try {
   var saved = localStorage.getItem("twitch-login");
   if (saved) { input.value = saved; load(saved); }
 } catch (e) {}
+
+/* ===== Подписки: вход через Twitch ===== */
+var me = document.getElementById("me");
+
+function renderFollowing(d) {
+  var list = d.channels.slice().sort(function (a, b) {
+    if (!!a.live !== !!b.live) return a.live ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
+  var liveCount = list.filter(function (c) { return c.live; }).length;
+  var h = '<div class="card"><div class="me-bar"><div><h3 style="margin:0">Вы подписаны на ' + list.length +
+    ' каналов</h3><div class="mute">Сейчас в эфире: ' + liveCount + '. Вы вошли как ' + esc(d.login) + '.</div></div>' +
+    '<a class="btn-link ghost" href="/auth/logout">Выйти</a></div><div class="follow-grid">';
+  list.forEach(function (c) {
+    h += '<a class="fch' + (c.live ? ' on' : '') + '" href="https://www.twitch.tv/' + encodeURIComponent(c.login) +
+      '" target="_blank" rel="noopener noreferrer">' +
+      (c.avatar ? '<img src="' + esc(c.avatar) + '" alt="">' : '') +
+      '<span><b>' + esc(c.name) + '</b>' +
+      (c.live ? '<span class="tag-live"><span class="dot"></span>В эфире</span><small>' + esc(c.live.game || "") + ' · ' + num(c.live.viewers) + ' зрителей</small>'
+              : '<small>Подписка с ' + date(c.followedAt) + '</small>') +
+      '</span></a>';
+  });
+  me.innerHTML = h + '</div></div>';
+}
+
+function loadMe() {
+  fetch("/api/following")
+    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
+    .then(function (x) {
+      if (x.status === 401) {
+        me.innerHTML = x.d.configured
+          ? '<div class="card"><div class="me-bar"><div><h3 style="margin:0">Ваши подписки</h3><div class="mute">Войдите через Twitch, чтобы увидеть каналы, на которые вы подписаны.</div></div><a class="btn-link" href="/auth/login">Войти через Twitch</a></div></div>'
+          : '';
+        return;
+      }
+      if (x.status !== 200) { me.innerHTML = '<p class="err" role="alert">' + esc(x.d.error) + '</p>'; return; }
+      renderFollowing(x.d);
+    })
+    .catch(function () { me.innerHTML = ""; });
+}
+if (location.search.indexOf("login=error") >= 0) {
+  me.innerHTML = '<p class="err" role="alert">Не удалось войти через Twitch. Попробуйте ещё раз.</p>';
+} else { loadMe(); }
 </script>
 </body>
 </html>
