@@ -2,230 +2,304 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Твич-трекер</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta name="robots" content="index, follow">
+<meta name="keywords" content="twitch трекер, проверить стрим twitch, подписчики twitch, идёт ли стрим, twitch онлайн, статистика канала twitch, followage">
+<link rel="canonical" href="{{CANON}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:url" content="{{CANON}}">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0d0a1c">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%239146ff'/%3E%3Cpath d='M30 25h42v32L58 71H46l-8 8v-8H30z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@500;700&display=swap&subset=cyrillic">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Твич-трекер","url":"{{CANON}}","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"ru","description":"{{DESC}}"}
+</script>
 <style>
-/* ===== Цвета: меняйте здесь ===== */
 :root{
-  --bg:#120b22; --panel:rgba(255,255,255,.07); --line:rgba(255,255,255,.16);
-  --ink:#f6f1ff; --mute:#c3b8dc; --link:#cdb6ff;
-  --btn:#a47bff; --btn-ink:#140b26;
-  --live:#ff5470; --live-ink:#1c0711;
-  --glow1:rgba(155,107,255,.38); --glow2:rgba(255,84,140,.20);
-  --head:"Unbounded","Manrope","Segoe UI",system-ui,sans-serif;
-  --body:"Manrope","Segoe UI",system-ui,sans-serif;
-  color-scheme:dark;
-}
-@media (prefers-color-scheme:light){
-  :root{
-    --bg:#f7f2ff; --panel:rgba(255,255,255,.85); --line:rgba(60,30,120,.18);
-    --ink:#20153a; --mute:#554a74; --link:#5a28c4;
-    --btn:#6a35d9; --btn-ink:#ffffff;
-    --live:#d6173f; --live-ink:#ffffff;
-    --glow1:rgba(155,107,255,.30); --glow2:rgba(255,120,170,.22);
-    color-scheme:light;
-  }
+  --bg:#0d0a1c; --text:#f2efff; --muted:#a29cc8; --faint:#6f6a98;
+  --glass:rgba(255,255,255,.055); --glass-2:rgba(255,255,255,.09); --line:rgba(255,255,255,.11);
+  --violet:#9146ff; --violet-2:#b388ff; --pink:#ff5fa2; --live:#ff3b5c;
+  --grad:linear-gradient(135deg,#9146ff 0%,#c85cff 55%,#ff5fa2 100%);
+  --body:'Manrope',system-ui,sans-serif; --display:'Unbounded','Manrope',sans-serif;
 }
 *{box-sizing:border-box}
-html{font-size:17px}
-body{
-  margin:0; min-height:100vh; color:var(--ink); font:400 1rem/1.65 var(--body);
-  background:
-    radial-gradient(60rem 38rem at 8% -8%, var(--glow1), transparent 60%),
-    radial-gradient(48rem 34rem at 100% 6%, var(--glow2), transparent 58%),
-    var(--bg);
-  background-attachment:fixed;
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:500 1rem/1.6 var(--body);overflow-x:hidden}
+
+/* фон: мягкие светящиеся пятна */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.bg i:nth-child(1){width:520px;height:520px;background:#6a2cf0;top:-160px;left:-120px;animation:drift 22s ease-in-out infinite alternate}
+.bg i:nth-child(2){width:460px;height:460px;background:#c2418f;top:12%;right:-160px;opacity:.38;animation:drift 26s ease-in-out infinite alternate-reverse}
+.bg i:nth-child(3){width:420px;height:420px;background:#2a49d8;bottom:-160px;left:25%;opacity:.3;animation:drift 30s ease-in-out infinite alternate}
+.bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:26px 26px;mask-image:radial-gradient(ellipse at 50% 0,#000 0,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000 0,transparent 70%)}
+@keyframes drift{to{transform:translate(70px,50px) scale(1.12)}}
+
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;gap:12px;padding:22px 0}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 24px rgba(145,70,255,.45)}
+.logo svg{width:20px;height:20px;fill:#fff}
+nav b{font:700 1.02rem var(--display);letter-spacing:-.01em}
+nav span{margin-left:auto;color:var(--faint);font-size:.88rem}
+
+header.hero{text-align:center;padding:clamp(34px,8vw,84px) 0 8px}
+h1{font:700 clamp(1.9rem,6.4vw,3.3rem)/1.12 var(--display);letter-spacing:-.025em;margin:0 0 18px;background:linear-gradient(180deg,#fff 30%,#c9b6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0 auto 34px;max-width:520px;color:var(--muted);font-size:1.08rem}
+
+/* поиск */
+form{position:relative;display:flex;align-items:center;gap:8px;max-width:620px;margin:0 auto;padding:8px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s}
+form:focus-within{border-color:rgba(179,136,255,.75);box-shadow:0 20px 60px rgba(0,0,0,.35),0 0 0 4px rgba(145,70,255,.25)}
+form svg{width:22px;height:22px;margin-left:14px;stroke:var(--faint);fill:none;stroke-width:2;flex:none}
+input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:600 1.1rem var(--body);padding:13px 6px}
+input::placeholder{color:var(--faint);font-weight:500}
+button{border:0;cursor:pointer;color:#fff;font:700 1rem var(--body);padding:14px 26px;border-radius:14px;background:var(--grad);box-shadow:0 8px 22px rgba(145,70,255,.45);transition:transform .15s,box-shadow .15s,filter .15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 12px 28px rgba(200,92,255,.5)}
+button:active{transform:none}
+:focus-visible{outline:2px solid var(--violet-2);outline-offset:3px}
+form :focus-visible{outline:none}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.try{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 0;color:var(--faint);font-size:.92rem}
+.try a{color:var(--text);text-decoration:none;padding:6px 14px;border-radius:99px;background:var(--glass);border:1px solid var(--line);transition:background .15s,border-color .15s}
+.try a:hover{background:var(--glass-2);border-color:rgba(179,136,255,.6)}
+
+#out{margin:40px 0 0;min-height:20px}
+.msg{margin:0;text-align:center;color:var(--muted)}
+.msg.err{color:#ff8aa1;font-weight:600}
+.skel{height:300px;border-radius:26px;border:1px solid var(--line);background:linear-gradient(100deg,var(--glass) 30%,var(--glass-2) 50%,var(--glass) 70%);background-size:300% 100%;animation:shine 1.3s linear infinite}
+@keyframes shine{to{background-position:-300% 0}}
+
+/* карточка канала */
+.card{position:relative;border-radius:26px;padding:clamp(22px,4.5vw,34px);background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.035));border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 30px 80px rgba(0,0,0,.4);animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+.card.is-live{border-color:rgba(255,59,92,.45);box-shadow:0 30px 80px rgba(0,0,0,.4),0 0 80px -20px rgba(255,59,92,.45)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+.top{display:flex;align-items:center;gap:18px}
+.ring{flex:none;padding:3px;border-radius:50%;background:rgba(255,255,255,.14)}
+.is-live .ring{background:linear-gradient(135deg,#ff3b5c,#ff9a5c);animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 7px rgba(255,59,92,.18)}}
+.avatar{display:block;width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #130f27;background:#221b45}
+.who{min-width:0;flex:1}
+.who h2{margin:0;font:700 1.55rem/1.2 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:.8rem;font-weight:700;padding:3px 11px;border-radius:99px;background:rgba(145,70,255,.2);color:var(--violet-2);border:1px solid rgba(145,70,255,.35)}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;font-weight:800;padding:3px 12px;border-radius:99px;letter-spacing:.04em}
+.badge i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.badge.on{background:var(--live);color:#fff;box-shadow:0 4px 16px rgba(255,59,92,.5)}
+.badge.on i{animation:blink 1.2s ease-in-out infinite}
+.badge.off{background:rgba(255,255,255,.08);color:var(--muted)}
+@keyframes blink{50%{opacity:.25}}
+
+.stream{margin-top:26px;padding:20px 22px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.stream .viewers{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.stream .n{font:700 clamp(2.3rem,9vw,3.4rem)/1 var(--display);letter-spacing:-.03em;background:linear-gradient(135deg,#fff,#ffb3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stream .l{color:var(--muted);font-weight:600}
+.stream p{margin:10px 0 0;font-weight:600;overflow-wrap:anywhere}
+.stream.off p{margin:0;color:var(--muted)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.stat{padding:16px;border-radius:16px;background:var(--glass);border:1px solid var(--line);min-width:0}
+.stat svg{width:22px;height:22px;stroke:var(--violet-2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.stat dt{margin-top:10px;color:var(--muted);font-size:.82rem;font-weight:600}
+.stat dd{margin:2px 0 0;font-weight:800;font-size:1.12rem;overflow-wrap:anywhere}
+.about{margin:20px 2px 0;color:var(--muted);white-space:pre-line;max-width:64ch}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:13px 22px;border-radius:14px;background:var(--grad);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 10px 28px rgba(145,70,255,.45);transition:transform .15s,filter .15s}
+.cta:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.cta svg{width:18px;height:18px;fill:#fff}
+
+@media(max-width:600px){
+  nav span{display:none}
+  .top{align-items:flex-start}.avatar{width:68px;height:68px}.who h2{font-size:1.25rem}
+  .stats{grid-template-columns:1fr}
+  .stat{display:flex;align-items:center;gap:14px}.stat dt{margin:0}.stat div{min-width:0}
+  button{padding:14px 18px}
 }
-main{max-width:780px; margin:0 auto; padding:48px 20px 80px}
-h1{font:700 clamp(2rem,7vw,3.4rem)/1.1 var(--head); margin:0 0 10px; letter-spacing:-.01em}
-.lead{color:var(--mute); margin:0 0 32px; max-width:52ch}
-.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 
-form{display:flex; gap:10px; margin-bottom:32px; flex-wrap:wrap}
-input{
-  flex:1 1 240px; min-height:52px; font:inherit; font-size:1.05rem; color:var(--ink);
-  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:0 18px;
-}
-input::placeholder{color:var(--mute); opacity:1}
-button{
-  min-height:52px; padding:0 26px; font:700 1rem var(--body); cursor:pointer;
-  color:var(--btn-ink); background:var(--btn); border:0; border-radius:14px;
-}
-button:hover{filter:brightness(1.08)}
-:focus-visible{outline:3px solid var(--link); outline-offset:3px}
-a{color:var(--link); text-underline-offset:3px}
+/* FAQ */
+.faq{margin:72px 0 0}
+.faq h2{font:700 1.2rem var(--display);margin:0 0 16px;letter-spacing:-.01em}
+details{border-radius:16px;background:var(--glass);border:1px solid var(--line);margin-bottom:10px;transition:background .15s}
+details[open]{background:var(--glass-2)}
+summary{cursor:pointer;list-style:none;padding:16px 20px;font-weight:700;display:flex;justify-content:space-between;gap:14px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--violet-2);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0;padding:0 20px 18px;color:var(--muted);max-width:64ch}
+footer{margin:56px 0 0;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--faint);font-size:.86rem;text-align:center}
 
-.card{
-  background:var(--panel); border:1px solid var(--line); border-radius:22px;
-  padding:24px; margin-bottom:16px; backdrop-filter:blur(8px);
-}
-.card h3{font:500 1.05rem var(--head); margin:0 0 10px}
-.head{display:flex; gap:20px; align-items:center; flex-wrap:wrap}
-.head img{width:104px; height:104px; border-radius:50%; object-fit:cover; border:3px solid var(--btn)}
-.head h2{font:700 1.7rem/1.2 var(--head); margin:0 0 6px; overflow-wrap:anywhere}
-.mute{color:var(--mute)}
-.badge{
-  display:inline-flex; align-items:center; gap:7px; font:700 .85rem var(--body);
-  padding:4px 12px; border-radius:99px; border:1px solid var(--line); margin-left:10px;
-  vertical-align:middle; color:var(--ink);
-}
-.badge.live{background:var(--live); color:var(--live-ink); border-color:var(--live)}
-.dot{width:9px; height:9px; border-radius:50%; background:currentColor}
-.badge.live .dot{animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.25}}
-
-.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; padding:0; background:none; border:0; backdrop-filter:none}
-.stat{background:var(--panel); border:1px solid var(--line); border-radius:22px; padding:20px}
-.stat b{display:block; font:700 1.6rem/1.25 var(--head); overflow-wrap:anywhere}
-.stat span{color:var(--mute); font-size:.95rem}
-.title{font-size:1.15rem; font-weight:500; margin:0 0 6px}
-.empty{color:var(--mute); text-align:center; padding:40px 10px; border:1px dashed var(--line); border-radius:22px}
-.err{color:var(--ink); background:var(--live); color:var(--live-ink); padding:14px 18px; border-radius:14px; font-weight:500}
-
-
-/* ===== Подписки (вход через Twitch) ===== */
-.me{margin-bottom:28px}
-.me-bar{display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap}
-.btn-link{display:inline-flex; align-items:center; min-height:52px; padding:0 26px; font:700 1rem var(--body);
-  color:var(--btn-ink); background:var(--btn); border-radius:14px; text-decoration:none}
-.btn-link.ghost{background:transparent; color:var(--link); border:1px solid var(--line); min-height:44px; padding:0 18px}
-.follow-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; margin-top:16px}
-.fch{display:flex; gap:12px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:16px; background:var(--panel); text-decoration:none; color:var(--ink)}
-.fch:hover{border-color:var(--link)}
-.fch img{width:48px; height:48px; border-radius:50%; object-fit:cover; flex:none}
-.fch b{display:block; overflow-wrap:anywhere}
-.fch small{color:var(--mute); display:block}
-.fch.on{border-color:var(--live)}
-.tag-live{display:inline-flex; align-items:center; gap:6px; font:700 .78rem var(--body); background:var(--live); color:var(--live-ink); border-radius:99px; padding:1px 9px; margin-top:2px}
-
-@media (prefers-reduced-motion:reduce){.badge.live .dot{animation:none}}
-@media (max-width:520px){main{padding-top:32px} button{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<main>
-  <h1>Твич-трекер</h1>
-  <p class="lead">Введите ник на Twitch и узнайте, идёт ли сейчас эфир, сколько у канала подписчиков и во что он играет.</p>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <form id="f">
-    <label for="login" class="sr">Ник на Twitch</label>
-    <input id="login" placeholder="Ник на Twitch, например shroud" autocomplete="off" required>
-    <button type="submit">Показать</button>
-  </form>
+<div class="wrap">
+  <nav>
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h17v12.5L16.5 20H13l-3 3v-3H4z"/></svg></div>
+    <b>Твич-трекер</b>
+    <span>Статистика каналов Twitch</span>
+  </nav>
 
-  <section id="me" class="me" aria-live="polite"></section>
+  <header class="hero">
+    <h1>Проверьте любой канал на Twitch</h1>
+    <p class="lead">Узнайте, идёт ли стрим, сколько зрителей и подписчиков и во что играет стример. Достаточно ника.</p>
 
-  <div id="out" aria-live="polite">
-    <div class="empty">Здесь появится информация о канале.</div>
-  </div>
-</main>
+    <form id="form" autocomplete="off">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+      <input id="login" name="login" type="text" inputmode="latin" maxlength="26" placeholder="Введите ник на Twitch" aria-label="Ник на Twitch" value="{{LOGIN}}" required>
+      <button type="submit">Проверить</button>
+    </form>
+    <div class="try">
+      Попробуйте:
+      <a href="/channel/twitch" data-l="twitch">twitch</a>
+      <a href="/channel/shroud" data-l="shroud">shroud</a>
+      <a href="/channel/pokimane" data-l="pokimane">pokimane</a>
+    </div>
+  </header>
+
+  <div id="out" aria-live="polite"></div>
+
+  <section class="faq">
+    <h2>Частые вопросы</h2>
+    <details><summary>Как узнать, идёт ли стрим на Twitch?</summary>
+      <p>Введите ник канала: трекер покажет, в эфире ли стример прямо сейчас, сколько зрителей смотрят и как долго идёт трансляция.</p></details>
+    <details><summary>Какие данные показывает трекер?</summary>
+      <p>Статус эфира, количество зрителей, число подписчиков, текущую или последнюю игру, заголовок стрима и дату создания канала.</p></details>
+    <details><summary>Как часто обновляются данные?</summary>
+      <p>Данные берутся напрямую из Twitch и кэшируются на одну минуту, поэтому информация всегда свежая.</p></details>
+  </section>
+
+  <footer>Сервис не связан с Twitch Interactive, Inc.</footer>
+</div>
 
 <script>
-var out = document.getElementById("out");
-var input = document.getElementById("login");
+const $ = (s) => document.querySelector(s);
+const form = $('#form'), input = $('#login'), out = $('#out');
+const num = new Intl.NumberFormat('ru-RU');
+const dateFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+const BASE_TITLE = document.title;
 
-function esc(s) {
-  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-  });
+/* статичные иконки (пользовательских данных в них нет) */
+const ICON = {
+  users: '<svg viewBox="0 0 24 24"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20v-1.5a4 4 0 0 0-3-3.9M16 4.2a3.5 3.5 0 0 1 0 6.6"/></svg>',
+  game: '<svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 10.5v4M5 12.5h4M15.5 11.5h.01M18 13.5h.01"/></svg>',
+  cal: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',
+};
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
 }
-function num(n) { return n == null ? "—" : n.toLocaleString("ru-RU"); }
-function date(s) { return new Date(s).toLocaleDateString("ru-RU", { year: "numeric", month: "long", day: "numeric" }); }
+function dur(ms) {
+  const m = Math.max(0, Math.floor(ms / 60000)), h = Math.floor(m / 60);
+  return h ? h + ' ч ' + (m % 60) + ' мин' : m + ' мин';
+}
+function msg(text, err) { out.replaceChildren(el('p', 'msg' + (err ? ' err' : ''), text)); }
+function skeleton() { out.replaceChildren(el('div', 'skel')); }
 
-function render(p) {
-  var h = '<div class="card"><div class="head">' +
-    (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="Аватар канала ' + esc(p.login) + '">' : '') +
-    '<div><h2>' + esc(p.login) +
-    (p.live ? '<span class="badge live"><span class="dot"></span>В эфире</span>' : '<span class="badge">Офлайн</span>') +
-    '</h2><div class="mute">' + (p.createdAt ? 'На Twitch с ' + date(p.createdAt) + '. ' : '') +
-    '<a href="https://www.twitch.tv/' + encodeURIComponent(p.login) + '" target="_blank" rel="noopener noreferrer">Открыть канал</a></div></div></div></div>';
+function stat(icon, label, value) {
+  const d = el('div', 'stat');
+  d.insertAdjacentHTML('beforeend', icon);
+  const box = el('div');
+  const dl = el('dl');
+  dl.style.margin = '0';
+  dl.append(el('dt', null, label), el('dd', null, value));
+  box.append(dl);
+  d.append(box);
+  return d;
+}
 
-  h += '<div class="stats card">' +
-    '<div class="stat"><b>' + num(p.followers) + '</b><span>Подписчиков</span></div>' +
-    '<div class="stat"><b>' + esc(p.game || "—") + '</b><span>Текущая или последняя игра</span></div>' +
-    '<div class="stat"><b>' + (p.live && p.live.viewers != null ? num(p.live.viewers) : "—") + '</b><span>Зрителей сейчас</span></div></div>';
+function render(c) {
+  const card = el('article', 'card' + (c.live ? ' is-live' : ''));
 
-  if (p.live) {
-    h += '<div class="card"><h3>Идёт эфир</h3><p class="title">' + esc(p.title || "Без названия") + '</p>' +
-      '<div class="mute">Идёт уже: ' + esc(p.live.uptime) + '</div></div>';
-  } else if (p.title) {
-    h += '<div class="card"><h3>Название последнего эфира</h3><p class="title">' + esc(p.title) + '</p></div>';
+  const top = el('div', 'top');
+  const ring = el('div', 'ring');
+  const img = el('img', 'avatar');
+  img.src = c.avatar; img.alt = ''; img.width = 84; img.height = 84;
+  ring.append(img);
+
+  const who = el('div', 'who');
+  const chips = el('div', 'chips');
+  chips.append(el('span', 'badge ' + (c.live ? 'on' : 'off'), ''));
+  const b = chips.firstChild;
+  b.append(el('i'), document.createTextNode(c.live ? 'LIVE' : 'ОФФЛАЙН'));
+  if (c.broadcasterType === 'partner') chips.append(el('span', 'chip', 'Партнёр'));
+  else if (c.broadcasterType === 'affiliate') chips.append(el('span', 'chip', 'Аффилиат'));
+  if (c.language) chips.append(el('span', 'chip', c.language.toUpperCase()));
+  who.append(el('h2', null, c.name), chips);
+  top.append(ring, who);
+  card.append(top);
+
+  const stream = el('div', 'stream' + (c.live ? '' : ' off'));
+  if (c.live) {
+    const v = el('div', 'viewers');
+    v.append(el('span', 'n', num.format(c.viewers)), el('span', 'l', 'зрителей, эфир идёт ' + dur(Date.now() - new Date(c.startedAt))));
+    stream.append(v);
+    if (c.title) stream.append(el('p', null, c.title));
+  } else {
+    stream.append(el('p', null, c.title ? 'Последний эфир: ' + c.title : 'Сейчас стример не в эфире.'));
   }
+  card.append(stream);
 
-  if (p.lastVideo) {
-    h += '<div class="card"><h3>Последняя запись</h3><a href="' + esc(p.lastVideo.url) +
-      '" target="_blank" rel="noopener noreferrer">' + esc(p.lastVideo.title || "Без названия") + '</a></div>';
+  const stats = el('div', 'stats');
+  stats.append(
+    stat(ICON.users, 'Подписчики', c.followers == null ? '—' : num.format(c.followers)),
+    stat(ICON.game, c.live ? 'Играет' : 'Последняя игра', c.game || '—'),
+    stat(ICON.cal, 'На Twitch с', dateFmt.format(new Date(c.createdAt)))
+  );
+  card.append(stats);
+
+  if (c.description) card.append(el('p', 'about', c.description));
+
+  const a = el('a', 'cta');
+  a.href = 'https://twitch.tv/' + encodeURIComponent(c.login);
+  a.target = '_blank'; a.rel = 'noopener';
+  a.insertAdjacentHTML('beforeend', ICON.play);
+  a.append(document.createTextNode('Открыть канал на Twitch'));
+  card.append(a);
+
+  out.replaceChildren(card);
+}
+
+async function load(raw, push) {
+  const login = raw.trim().replace(/^@/, '').toLowerCase();
+  if (!/^[a-z0-9_]{1,25}$/.test(login)) return msg('Ник — это латинские буквы, цифры и «_», до 25 символов.', true);
+  input.value = login;
+  skeleton();
+  try {
+    const r = await fetch('/api/channel/' + login);
+    if (r.status === 404) return msg('Канал «' + login + '» не найден. Проверьте ник.', true);
+    if (!r.ok) throw new Error();
+    render(await r.json());
+    document.title = login + ' на Twitch: идёт ли стрим, подписчики, игра | Твич-трекер';
+    if (push) history.pushState(null, '', '/channel/' + login);
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch {
+    msg('Не удалось получить данные. Попробуйте ещё раз через минуту.', true);
   }
-  out.innerHTML = h;
 }
 
-function load(login) {
-  out.innerHTML = '<div class="empty" role="status">Загружаю…</div>';
-  fetch("/api/profile?login=" + encodeURIComponent(login))
-    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-    .then(function (x) {
-      if (!x.ok) { out.innerHTML = '<p class="err" role="alert">' + esc(x.d.error) + "</p>"; return; }
-      try { localStorage.setItem("twitch-login", login); } catch (e) {}
-      render(x.d);
-    })
-    .catch(function () { out.innerHTML = '<p class="err" role="alert">Нет связи с сервером. Он запущен?</p>'; });
-}
-
-document.getElementById("f").addEventListener("submit", function (e) {
-  e.preventDefault();
-  load(input.value.trim());
+form.addEventListener('submit', (e) => { e.preventDefault(); load(input.value, true); });
+document.querySelectorAll('.try a').forEach((a) =>
+  a.addEventListener('click', (e) => { e.preventDefault(); load(a.dataset.l, true); })
+);
+addEventListener('popstate', () => {
+  const m = location.pathname.match(/^\/channel\/(\w+)/);
+  if (m) load(m[1], false); else { out.replaceChildren(); input.value = ''; document.title = BASE_TITLE; }
 });
-
-try {
-  var saved = localStorage.getItem("twitch-login");
-  if (saved) { input.value = saved; load(saved); }
-} catch (e) {}
-
-/* ===== Подписки: вход через Twitch ===== */
-var me = document.getElementById("me");
-
-function renderFollowing(d) {
-  var list = d.channels.slice().sort(function (a, b) {
-    if (!!a.live !== !!b.live) return a.live ? -1 : 1;
-    return a.name.localeCompare(b.name);
-  });
-  var liveCount = list.filter(function (c) { return c.live; }).length;
-  var h = '<div class="card"><div class="me-bar"><div><h3 style="margin:0">Вы подписаны на ' + list.length +
-    ' каналов</h3><div class="mute">Сейчас в эфире: ' + liveCount + '. Вы вошли как ' + esc(d.login) + '.</div></div>' +
-    '<a class="btn-link ghost" href="/auth/logout">Выйти</a></div><div class="follow-grid">';
-  list.forEach(function (c) {
-    h += '<a class="fch' + (c.live ? ' on' : '') + '" href="https://www.twitch.tv/' + encodeURIComponent(c.login) +
-      '" target="_blank" rel="noopener noreferrer">' +
-      (c.avatar ? '<img src="' + esc(c.avatar) + '" alt="">' : '') +
-      '<span><b>' + esc(c.name) + '</b>' +
-      (c.live ? '<span class="tag-live"><span class="dot"></span>В эфире</span><small>' + esc(c.live.game || "") + ' · ' + num(c.live.viewers) + ' зрителей</small>'
-              : '<small>Подписка с ' + date(c.followedAt) + '</small>') +
-      '</span></a>';
-  });
-  me.innerHTML = h + '</div></div>';
-}
-
-function loadMe() {
-  fetch("/api/following")
-    .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d }; }); })
-    .then(function (x) {
-      if (x.status === 401) {
-        me.innerHTML = x.d.configured
-          ? '<div class="card"><div class="me-bar"><div><h3 style="margin:0">Ваши подписки</h3><div class="mute">Войдите через Twitch, чтобы увидеть каналы, на которые вы подписаны.</div></div><a class="btn-link" href="/auth/login">Войти через Twitch</a></div></div>'
-          : '';
-        return;
-      }
-      if (x.status !== 200) { me.innerHTML = '<p class="err" role="alert">' + esc(x.d.error) + '</p>'; return; }
-      renderFollowing(x.d);
-    })
-    .catch(function () { me.innerHTML = ""; });
-}
-if (location.search.indexOf("login=error") >= 0) {
-  me.innerHTML = '<p class="err" role="alert">Не удалось войти через Twitch. Попробуйте ещё раз.</p>';
-} else { loadMe(); }
+if (input.value) load(input.value, false);
 </script>
 </body>
 </html>
