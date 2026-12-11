@@ -1,0 +1,8 @@
+{
+  "name": "twitch-tracker",
+  "version": "1.0.0",
+  "description": "Личный трекер профиля Twitch",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
